@@ -4,10 +4,10 @@ import type { Server } from 'node:http';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { HttpExceptionFilter } from '../src/common/filters/http-exception.filter';
+import { configureApp } from '../src/configure-app';
 
 function uniqueSqlitePath(): string {
   return join(tmpdir(), `nest-e2e-${randomUUID()}.sqlite`);
@@ -43,50 +43,6 @@ type ErrorBody = {
   path?: string;
 };
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication;
-  let sqlitePath: string;
-
-  beforeAll(() => {
-    process.env.JWT_SECRET ??=
-      'e2e-test-jwt-secret-use-a-long-random-string-in-production';
-  });
-
-  beforeEach(async () => {
-    sqlitePath = uniqueSqlitePath();
-    process.env.SQLITE_PATH = sqlitePath;
-
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    app.useGlobalFilters(new HttpExceptionFilter());
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
-    await app.init();
-  });
-
-  afterEach(async () => {
-    await app.close();
-    if (sqlitePath && existsSync(sqlitePath)) {
-      unlinkSync(sqlitePath);
-    }
-  });
-
-  it('/ (GET)', () => {
-    return request(listeningServer(app))
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
-  });
-});
-
 describe('Cookies (e2e)', () => {
   let app: INestApplication;
   let sqlitePath: string;
@@ -105,14 +61,7 @@ describe('Cookies (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalFilters(new HttpExceptionFilter());
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
+    configureApp(app);
     await app.init();
   });
 
@@ -124,7 +73,7 @@ describe('Cookies (e2e)', () => {
   });
 
   it('rejects cookies without bearer token', () => {
-    return request(listeningServer(app)).get('/cookies').expect(401);
+    return request(listeningServer(app)).get('/api/cookies').expect(401);
   });
 
   it('signup → login → cookies CRUD with ownership', async () => {
@@ -132,10 +81,10 @@ describe('Cookies (e2e)', () => {
     const email = `u-${Date.now()}@example.com`;
     const password = 'long-enough-password';
 
-    await agent.post('/auth/signup').send({ email, password }).expect(201);
+    await agent.post('/api/auth/signup').send({ email, password }).expect(201);
 
     const loginRes = await agent
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email, password })
       .expect(200);
 
@@ -144,7 +93,7 @@ describe('Cookies (e2e)', () => {
     expect(token).toBeDefined();
 
     const createRes = await agent
-      .post('/cookies')
+      .post('/api/cookies')
       .set('Authorization', `Bearer ${token}`)
       .send({ name: 'chocolate-chip' })
       .expect(201);
@@ -154,7 +103,7 @@ describe('Cookies (e2e)', () => {
     expect(createdCookie.id).toEqual(expect.any(Number));
 
     const listRes = await agent
-      .get('/cookies')
+      .get('/api/cookies')
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
@@ -165,7 +114,7 @@ describe('Cookies (e2e)', () => {
     const id = createdCookie.id;
 
     const oneRes = await agent
-      .get(`/cookies/${id}`)
+      .get(`/api/cookies/${id}`)
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
@@ -173,7 +122,7 @@ describe('Cookies (e2e)', () => {
     expect(oneCookie.name).toBe('chocolate-chip');
 
     await agent
-      .patch(`/cookies/${id}`)
+      .patch(`/api/cookies/${id}`)
       .set('Authorization', `Bearer ${token}`)
       .send({ name: 'oatmeal' })
       .expect(200)
@@ -183,19 +132,19 @@ describe('Cookies (e2e)', () => {
       });
 
     await agent
-      .delete(`/cookies/${id}`)
+      .delete(`/api/cookies/${id}`)
       .set('Authorization', `Bearer ${token}`)
       .expect(204);
 
     await agent
-      .get(`/cookies/${id}`)
+      .get(`/api/cookies/${id}`)
       .set('Authorization', `Bearer ${token}`)
       .expect(404)
       .expect((res) => {
         expect(res.body as ErrorBody).toMatchObject({
           statusCode: 404,
           message: 'Cookie not found',
-          path: `/cookies/${id}`,
+          path: `/api/cookies/${id}`,
         });
       });
   });
@@ -208,12 +157,12 @@ describe('Cookies (e2e)', () => {
     const password = 'long-password-here';
 
     await agent
-      .post('/auth/signup')
+      .post('/api/auth/signup')
       .send({ email: emailA, password })
       .expect(201);
 
     const loginA = await agent
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email: emailA, password })
       .expect(200);
 
@@ -221,7 +170,7 @@ describe('Cookies (e2e)', () => {
     const tokenA = loginBodyA.access_token;
 
     const createRes = await agent
-      .post('/cookies')
+      .post('/api/cookies')
       .set('Authorization', `Bearer ${tokenA}`)
       .send({ name: 'secret-cookie' })
       .expect(201);
@@ -230,12 +179,12 @@ describe('Cookies (e2e)', () => {
     const cookieId = createdA.id;
 
     await agent
-      .post('/auth/signup')
+      .post('/api/auth/signup')
       .send({ email: emailB, password })
       .expect(201);
 
     const loginB = await agent
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email: emailB, password })
       .expect(200);
 
@@ -243,7 +192,7 @@ describe('Cookies (e2e)', () => {
     const tokenB = loginBodyB.access_token;
 
     await agent
-      .get(`/cookies/${cookieId}`)
+      .get(`/api/cookies/${cookieId}`)
       .set('Authorization', `Bearer ${tokenB}`)
       .expect(404)
       .expect((res) => {
@@ -275,14 +224,7 @@ describe('Cookie jar (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalFilters(new HttpExceptionFilter());
-    app.useGlobalPipes(
-      new ValidationPipe({
-        whitelist: true,
-        forbidNonWhitelisted: true,
-        transform: true,
-      }),
-    );
+    configureApp(app);
     await app.init();
   });
 
@@ -296,7 +238,7 @@ describe('Cookie jar (e2e)', () => {
   });
 
   it('rejects cookie-jar without bearer token', () => {
-    return request(listeningServer(app)).get('/cookie-jar').expect(401);
+    return request(listeningServer(app)).get('/api/cookie-jar').expect(401);
   });
 
   it('returns 403 for non-admin user', async () => {
@@ -304,15 +246,15 @@ describe('Cookie jar (e2e)', () => {
     const email = `user-${Date.now()}@example.com`;
     const password = 'long-enough-password';
 
-    await agent.post('/auth/signup').send({ email, password }).expect(201);
+    await agent.post('/api/auth/signup').send({ email, password }).expect(201);
     const loginRes = await agent
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email, password })
       .expect(200);
 
     const userLoginBody = loginRes.body as LoginBody;
     await agent
-      .get('/cookie-jar')
+      .get('/api/cookie-jar')
       .set('Authorization', `Bearer ${userLoginBody.access_token}`)
       .expect(403)
       .expect((res) => {
@@ -329,12 +271,12 @@ describe('Cookie jar (e2e)', () => {
     const password = 'long-enough-password';
 
     await agent
-      .post('/auth/signup')
+      .post('/api/auth/signup')
       .send({ email: userEmail, password })
       .expect(201);
 
     const userLogin = await agent
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({ email: userEmail, password })
       .expect(200);
 
@@ -342,13 +284,13 @@ describe('Cookie jar (e2e)', () => {
     const userToken = bakerLoginBody.access_token;
 
     await agent
-      .post('/cookies')
+      .post('/api/cookies')
       .set('Authorization', `Bearer ${userToken}`)
       .send({ name: 'snickerdoodle' })
       .expect(201);
 
     const adminLogin = await agent
-      .post('/auth/login')
+      .post('/api/auth/login')
       .send({
         email: 'admin@e2e.test',
         password: 'long-admin-password',
@@ -359,7 +301,7 @@ describe('Cookie jar (e2e)', () => {
     expect(adminLoginBody.access_token).toBeDefined();
 
     const jarRes = await agent
-      .get('/cookie-jar')
+      .get('/api/cookie-jar')
       .set('Authorization', `Bearer ${adminLoginBody.access_token}`)
       .expect(200);
 

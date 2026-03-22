@@ -1,21 +1,10 @@
-import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { configureApp } from './configure-app';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
-  app.useGlobalFilters(new HttpExceptionFilter());
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true, // Strip unknown fields.
-      transform: true, // Transform payloads to DTO instances.
-      forbidNonWhitelisted: true, // Reject extra properties.
-    }),
-  );
-
+  configureApp(app);
   await app.listen(process.env.PORT ?? 3000);
 }
 void bootstrap();
