@@ -6,6 +6,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { Cookie } from './cookies/cookie.entity';
+import { CookiesModule } from './cookies/cookies.module';
 import { User } from './users/user.entity';
 import { UsersModule } from './users/users.module';
 
@@ -29,7 +31,7 @@ import { UsersModule } from './users/users.module';
         return {
           type: 'better-sqlite3' as const,
           database,
-          entities: [User],
+          entities: [User, Cookie],
           // Dev-friendly: auto-sync schema. Use migrations in production.
           synchronize: true,
         };
@@ -37,6 +39,7 @@ import { UsersModule } from './users/users.module';
     }),
     UsersModule,
     AuthModule,
+    CookiesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

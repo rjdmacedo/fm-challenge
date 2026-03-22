@@ -30,7 +30,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly usersService: UsersService,
   ) {}
-§
+
   async signup(dto: SignupDto) {
     const passwordHash = await bcrypt.hash(dto.password, 10);
     try {
