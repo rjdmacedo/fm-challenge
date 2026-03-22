@@ -7,6 +7,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { Cookie } from './cookies/cookie.entity';
+import { CookieJarModule } from './cookie-jar/cookie-jar.module';
 import { CookiesModule } from './cookies/cookies.module';
 import { User } from './users/user.entity';
 import { UsersModule } from './users/users.module';
@@ -40,6 +41,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     AuthModule,
     CookiesModule,
+    CookieJarModule,
   ],
   controllers: [AppController],
   providers: [AppService],
