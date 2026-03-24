@@ -1,98 +1,63 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NestJS authentication challenge
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS API with SQLite (TypeORM), JWT auth, user-scoped cookies, and an admin-only cookie-jar aggregate. All HTTP routes are under the global prefix **`/api`**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Prerequisites
 
-## Description
+- [Node.js](https://nodejs.org/) (LTS recommended)
+- [pnpm](https://pnpm.io/) (this repo uses a pnpm lockfile)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+## Setup
 
 ```bash
-$ pnpm install
+pnpm install
+cp .env.example .env
 ```
 
-## Compile and run the project
+Edit `.env` and set at least **`JWT_SECRET`** to a long random string. Optional variables are documented in [`.env.example`](.env.example).
+
+The default `SQLITE_PATH` is `data/app.sqlite`. The repo includes an empty **`data/`** directory (`.gitkeep`) so that path exists after clone; SQLite files under `data/` remain gitignored.
+
+## Run the API
 
 ```bash
-# development
-$ pnpm run start
+# development (watch)
+pnpm run start:dev
 
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
+# single run without watch
+pnpm run start
 ```
+
+The server listens on **`PORT`** from `.env`, or **3000** if unset.
+
+### Optional bootstrap admin
+
+To create or promote an admin user on startup, set **`BOOTSTRAP_ADMIN_EMAIL`** and **`BOOTSTRAP_ADMIN_PASSWORD`** in `.env`. That account can call admin-only routes (for example **`GET /api/cookie-jar`**).
+
+### Optional demo seed (on startup)
+
+Set **`SEED_DEMO_USERS=true`** and **`SEED_USERS_PASSWORD`** (or reuse **`BOOTSTRAP_ADMIN_PASSWORD`**) to insert **`admin@mail.com`** (admin role) and **`user-a@mail.com`**, **`user-b@mail.com`**, **`user-c@mail.com`** (user role) when those rows are missing. Existing users are left unchanged (no password reset). With the same flag, **`SEED_COOKIES_PER_USER`** (default **3**) tops up each demo account with cookies named `seed-<local-part>-1` … until that count is reached (idempotent on restart). Omit **`SEED_DEMO_USERS`** in production.
+
+### Insomnia
+
+With the API running, import [`insomnia/nestjs-challenge.insomnia.json`](insomnia/nestjs-challenge.insomnia.json) (**Application → Preferences → Data → Import Data**). Set **`base_url`** and **`auth_password`** (default `password123`) in the **Base environment**. Either enable **`SEED_DEMO_USERS`** (see above) or use **Signup (pick user)** once per account, then **Login (pick user)**. Each **Login** after-response script follows the official Kong flow ([Set a value from a response as an environment variable](https://developer.konghq.com/how-to/set-a-value-from-a-response-as-an-environment-variable/)): **`insomnia.test`** + **`insomnia.expect(insomnia.response.code).to.eql(200)`** + **`insomnia.environment.set('token', jsonBody.access_token)`** (this API uses **200** and **`access_token`**, not 201/`token` like the Konnect example). Collection/base env are updated too. Protected requests use **Auth → Bearer** with `{{ token }}`. **Create cookie** uses the same pattern with **201** and **`cookie_id`**.
+
+After **Send**, check the **Tests** tab; then confirm **`token`** in **Environments**. Re-import the collection after pulling changes.
 
 ## Run tests
 
 ```bash
 # unit tests
-$ pnpm run test
+pnpm run test
 
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+# end-to-end (auth, cookies, cookie jar; uses a temp SQLite file per test)
+pnpm run test:e2e
 ```
 
-## Deployment
+## API overview
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| Area               | Prefix                                          | Notes                                                          |
+| ------------------ | ----------------------------------------------- | -------------------------------------------------------------- |
+| Sign up / log in   | `POST /api/auth/signup`, `POST /api/auth/login` | Public                                                         |
+| Cookies CRUD       | `/api/cookies`                                  | Bearer JWT required; rows are scoped to the authenticated user |
+| Cookie jar (admin) | `GET /api/cookie-jar`                           | Bearer JWT + `admin` role                                      |

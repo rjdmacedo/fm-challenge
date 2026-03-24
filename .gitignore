@@ -39,7 +39,7 @@ lerna-debug.log*
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
-/data/
+# data/ is tracked with .gitkeep; only DB files above are ignored
 
 # dotenv environment variable files
 .env

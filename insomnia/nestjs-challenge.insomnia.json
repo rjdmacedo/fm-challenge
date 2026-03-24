@@ -1,0 +1,547 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2025-03-22T00:00:00.000Z",
+  "__export_source": "nestjs-challenge",
+  "resources": [
+    {
+      "_id": "wrk_nestjs_challenge",
+      "parentId": null,
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "name": "NestJS Challenge",
+      "description": "Import: Application → Preferences → Data → Import Data → From File. After-response scripts follow Kong’s pattern (`insomnia.test` + `insomnia.environment.set`): https://developer.konghq.com/how-to/set-a-value-from-a-response-as-an-environment-variable/ — check the **Tests** tab after Send. Nest login uses **200** and field **access_token** (not 201/`token`).",
+      "scope": "collection",
+      "_type": "workspace"
+    },
+    {
+      "_id": "env_nestjs_challenge_base",
+      "parentId": "wrk_nestjs_challenge",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "name": "Base environment",
+      "data": {
+        "base_url": "http://localhost:3000",
+        "auth_password": "password123",
+        "cookie_names": "",
+        "token": "",
+        "cookie_id": "1"
+      },
+      "dataPropertyOrder": {
+        "&": ["base_url", "auth_password", "cookie_names", "token", "cookie_id"]
+      },
+      "color": null,
+      "isPrivate": false,
+      "metaSortKey": 1742650000000,
+      "_type": "environment"
+    },
+    {
+      "_id": "fld_auth",
+      "parentId": "wrk_nestjs_challenge",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "name": "Auth",
+      "description": "Use **Signup (pick user)** first (same `auth_password` as login). Admin can also come from BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD in `.env`.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1000,
+      "_type": "request_group"
+    },
+    {
+      "_id": "fld_cookies",
+      "parentId": "wrk_nestjs_challenge",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "name": "Cookies (JWT)",
+      "description": "Auth tab: Bearer `{{ token }}`. Set token via Login after-response (collection variables + env).",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -500,
+      "_type": "request_group"
+    },
+    {
+      "_id": "fld_admin",
+      "parentId": "wrk_nestjs_challenge",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "name": "Cookie jar (admin JWT)",
+      "description": "Use an admin account (e.g. BOOTSTRAP_ADMIN_EMAIL in .env).",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": 0,
+      "_type": "request_group"
+    },
+    {
+      "_id": "fld_signup_pick",
+      "parentId": "fld_auth",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "name": "Signup (pick user)",
+      "description": "Run once per email (201). Same `auth_password` as Login. Skip admin here if you use bootstrap admin in `.env`.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -2050,
+      "_type": "request_group"
+    },
+    {
+      "_id": "req_signup_admin",
+      "parentId": "fld_signup_pick",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/auth/signup",
+      "name": "Signup — admin@mail.com",
+      "description": "409 if email exists (e.g. bootstrap admin already created this user).",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@mail.com\",\n  \"password\": \"{{ auth_password }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json_sa",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -2040,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_signup_user_a",
+      "parentId": "fld_signup_pick",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/auth/signup",
+      "name": "Signup — user-a@mail.com",
+      "description": "",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"user-a@mail.com\",\n  \"password\": \"{{ auth_password }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json_sua",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -2030,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_signup_user_b",
+      "parentId": "fld_signup_pick",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/auth/signup",
+      "name": "Signup — user-b@mail.com",
+      "description": "",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"user-b@mail.com\",\n  \"password\": \"{{ auth_password }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json_sub",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -2020,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_signup_user_c",
+      "parentId": "fld_signup_pick",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/auth/signup",
+      "name": "Signup — user-c@mail.com",
+      "description": "",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"user-c@mail.com\",\n  \"password\": \"{{ auth_password }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json_suc",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -2010,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "fld_login_pick",
+      "parentId": "fld_auth",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "name": "Login (pick user)",
+      "description": "Same `auth_password`. After-response uses `insomnia.test` + `insomnia.environment.set('token', …)` per Kong docs; open **Tests** after Send.",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1100,
+      "_type": "request_group"
+    },
+    {
+      "_id": "req_login_admin",
+      "parentId": "fld_login_pick",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/auth/login",
+      "name": "Login — admin@mail.com",
+      "description": "",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@mail.com\",\n  \"password\": \"{{ auth_password }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json_admin",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "afterResponseScript": "insomnia.test('Login 200 and save access_token to token', () => {\n  insomnia.expect(insomnia.response.code).to.eql(200);\n\n  if (insomnia.response.code === 200) {\n    const jsonBody = insomnia.response.json();\n    if (jsonBody && jsonBody.access_token) {\n      insomnia.environment.set('token', jsonBody.access_token);\n      if (insomnia.collectionVariables && typeof insomnia.collectionVariables.set === 'function') {\n        insomnia.collectionVariables.set('token', jsonBody.access_token);\n      }\n      if (insomnia.baseEnvironment && typeof insomnia.baseEnvironment.set === 'function') {\n        insomnia.baseEnvironment.set('token', jsonBody.access_token);\n      }\n    }\n  }\n});",
+      "metaSortKey": -1090,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_login_user_a",
+      "parentId": "fld_login_pick",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/auth/login",
+      "name": "Login — user-a@mail.com",
+      "description": "",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"user-a@mail.com\",\n  \"password\": \"{{ auth_password }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json_ua",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "afterResponseScript": "insomnia.test('Login 200 and save access_token to token', () => {\n  insomnia.expect(insomnia.response.code).to.eql(200);\n\n  if (insomnia.response.code === 200) {\n    const jsonBody = insomnia.response.json();\n    if (jsonBody && jsonBody.access_token) {\n      insomnia.environment.set('token', jsonBody.access_token);\n      if (insomnia.collectionVariables && typeof insomnia.collectionVariables.set === 'function') {\n        insomnia.collectionVariables.set('token', jsonBody.access_token);\n      }\n      if (insomnia.baseEnvironment && typeof insomnia.baseEnvironment.set === 'function') {\n        insomnia.baseEnvironment.set('token', jsonBody.access_token);\n      }\n    }\n  }\n});",
+      "metaSortKey": -1080,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_login_user_b",
+      "parentId": "fld_login_pick",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/auth/login",
+      "name": "Login — user-b@mail.com",
+      "description": "",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"user-b@mail.com\",\n  \"password\": \"{{ auth_password }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json_ub",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "afterResponseScript": "insomnia.test('Login 200 and save access_token to token', () => {\n  insomnia.expect(insomnia.response.code).to.eql(200);\n\n  if (insomnia.response.code === 200) {\n    const jsonBody = insomnia.response.json();\n    if (jsonBody && jsonBody.access_token) {\n      insomnia.environment.set('token', jsonBody.access_token);\n      if (insomnia.collectionVariables && typeof insomnia.collectionVariables.set === 'function') {\n        insomnia.collectionVariables.set('token', jsonBody.access_token);\n      }\n      if (insomnia.baseEnvironment && typeof insomnia.baseEnvironment.set === 'function') {\n        insomnia.baseEnvironment.set('token', jsonBody.access_token);\n      }\n    }\n  }\n});",
+      "metaSortKey": -1070,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_login_user_c",
+      "parentId": "fld_login_pick",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/auth/login",
+      "name": "Login — user-c@mail.com",
+      "description": "",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"user-c@mail.com\",\n  \"password\": \"{{ auth_password }}\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json_uc",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {},
+      "afterResponseScript": "insomnia.test('Login 200 and save access_token to token', () => {\n  insomnia.expect(insomnia.response.code).to.eql(200);\n\n  if (insomnia.response.code === 200) {\n    const jsonBody = insomnia.response.json();\n    if (jsonBody && jsonBody.access_token) {\n      insomnia.environment.set('token', jsonBody.access_token);\n      if (insomnia.collectionVariables && typeof insomnia.collectionVariables.set === 'function') {\n        insomnia.collectionVariables.set('token', jsonBody.access_token);\n      }\n      if (insomnia.baseEnvironment && typeof insomnia.baseEnvironment.set === 'function') {\n        insomnia.baseEnvironment.set('token', jsonBody.access_token);\n      }\n    }\n  }\n});",
+      "metaSortKey": -1060,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cookies_list",
+      "parentId": "fld_cookies",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/cookies",
+      "name": "List cookies",
+      "description": "",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": -3000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cookies_create",
+      "parentId": "fld_cookies",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/cookies",
+      "name": "Create cookie",
+      "description": "Pre-request: random `name` (or env `cookie_names`). After-response: `insomnia.test` + `environment.set('cookie_id', …)` (HTTP 201); see **Tests** tab.",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"chocolate-chip\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json3",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "preRequestScript": "const fromEnv = insomnia.environment.get('cookie_names') || insomnia.baseEnvironment.get('cookie_names') || (insomnia.collectionVariables && insomnia.collectionVariables.get && insomnia.collectionVariables.get('cookie_names'));\nlet names = [];\nif (fromEnv && String(fromEnv).trim()) {\n  names = String(fromEnv).split(',').map((s) => s.trim()).filter(Boolean);\n}\nif (!names.length) {\n  names = ['chocolate-chip', 'oatmeal', 'snickerdoodle', 'gingerbread', 'macaron'];\n}\nconst name = names[Math.floor(Math.random() * names.length)];\ninsomnia.request.body.update({\n  mode: 'raw',\n  raw: JSON.stringify({ name }),\n});",
+      "afterResponseScript": "insomnia.test('Create cookie 201 and save id to cookie_id', () => {\n  insomnia.expect(insomnia.response.code).to.eql(201);\n\n  if (insomnia.response.code === 201) {\n    const jsonBody = insomnia.response.json();\n    if (jsonBody && jsonBody.id !== undefined) {\n      const id = String(jsonBody.id);\n      insomnia.environment.set('cookie_id', id);\n      if (insomnia.collectionVariables && typeof insomnia.collectionVariables.set === 'function') {\n        insomnia.collectionVariables.set('cookie_id', id);\n      }\n      if (insomnia.baseEnvironment && typeof insomnia.baseEnvironment.set === 'function') {\n        insomnia.baseEnvironment.set('cookie_id', id);\n      }\n    }\n  }\n});",
+      "metaSortKey": -2000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cookies_get_one",
+      "parentId": "fld_cookies",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/cookies/{{ cookie_id }}",
+      "name": "Get cookie by id",
+      "description": "Set `cookie_id` in the environment (from Create response).",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": -1000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cookies_patch",
+      "parentId": "fld_cookies",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/cookies/{{ cookie_id }}",
+      "name": "Update cookie",
+      "description": "",
+      "method": "PATCH",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"oatmeal\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "id": "pair_json4",
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 0,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cookies_delete",
+      "parentId": "fld_cookies",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/cookies/{{ cookie_id }}",
+      "name": "Delete cookie",
+      "description": "204 No Content on success.",
+      "method": "DELETE",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": 1000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_cookie_jar",
+      "parentId": "fld_admin",
+      "modified": 1742650000000,
+      "created": 1742650000000,
+      "url": "{{ base_url }}/api/cookie-jar",
+      "name": "Cookie jar summary",
+      "description": "Admin only. Use **Login — admin** after signup or bootstrap.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}",
+        "prefix": "Bearer",
+        "disabled": false
+      },
+      "metaSortKey": -1000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestUrl": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    }
+  ]
+}

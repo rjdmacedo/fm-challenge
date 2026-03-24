@@ -39,9 +39,152 @@ type CookieJarBody = {
 
 type ErrorBody = {
   statusCode: number;
-  message: string;
+  message: string | string[];
   path?: string;
 };
+
+type SignupBody = {
+  id: number;
+  email: string;
+  role: string;
+};
+
+describe('Auth (e2e)', () => {
+  let app: INestApplication;
+  let sqlitePath: string;
+
+  beforeAll(() => {
+    process.env.JWT_SECRET ??=
+      'e2e-test-jwt-secret-use-a-long-random-string-in-production';
+  });
+
+  beforeEach(async () => {
+    sqlitePath = uniqueSqlitePath();
+    process.env.SQLITE_PATH = sqlitePath;
+
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    configureApp(app);
+    await app.init();
+  });
+
+  afterEach(async () => {
+    await app.close();
+    if (sqlitePath && existsSync(sqlitePath)) {
+      unlinkSync(sqlitePath);
+    }
+  });
+
+  it('signup returns user without password hash', async () => {
+    const agent = request(listeningServer(app));
+    const email = `signup-${Date.now()}@example.com`;
+    const password = 'long-enough-password';
+
+    const res = await agent
+      .post('/api/auth/signup')
+      .send({ email, password })
+      .expect(201);
+
+    const body = res.body as SignupBody;
+    expect(body.email).toBe(email.toLowerCase());
+    expect(body.role).toBe('user');
+    expect(body.id).toEqual(expect.any(Number));
+    expect(res.body).not.toHaveProperty('passwordHash');
+    expect(res.body).not.toHaveProperty('password');
+  });
+
+  it('returns 409 when email is already registered', async () => {
+    const agent = request(listeningServer(app));
+    const email = `dup-${Date.now()}@example.com`;
+    const password = 'long-enough-password';
+
+    await agent.post('/api/auth/signup').send({ email, password }).expect(201);
+
+    await agent
+      .post('/api/auth/signup')
+      .send({ email, password })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body as ErrorBody).toMatchObject({
+          statusCode: 409,
+          message: 'Email is already registered',
+          path: '/api/auth/signup',
+        });
+      });
+  });
+
+  it('returns 401 for invalid login credentials', async () => {
+    const agent = request(listeningServer(app));
+    const email = `nouser-${Date.now()}@example.com`;
+
+    await agent
+      .post('/api/auth/login')
+      .send({ email, password: 'any-password-here' })
+      .expect(401)
+      .expect((res) => {
+        expect(res.body as ErrorBody).toMatchObject({
+          statusCode: 401,
+          message: 'Invalid credentials',
+          path: '/api/auth/login',
+        });
+      });
+  });
+
+  it('returns 401 when password is wrong for existing user', async () => {
+    const agent = request(listeningServer(app));
+    const email = `user-${Date.now()}@example.com`;
+    const password = 'long-enough-password';
+
+    await agent.post('/api/auth/signup').send({ email, password }).expect(201);
+
+    await agent
+      .post('/api/auth/login')
+      .send({ email, password: 'wrong-password-123' })
+      .expect(401)
+      .expect((res) => {
+        expect(res.body as ErrorBody).toMatchObject({
+          statusCode: 401,
+          message: 'Invalid credentials',
+        });
+      });
+  });
+
+  it('rejects signup with invalid email (validation)', async () => {
+    return request(listeningServer(app))
+      .post('/api/auth/signup')
+      .send({ email: 'not-an-email', password: 'long-enough-password' })
+      .expect(400)
+      .expect((res) => {
+        const body = res.body as ErrorBody;
+        expect(body.statusCode).toBe(400);
+        expect(body.path).toBe('/api/auth/signup');
+        expect(Array.isArray(body.message)).toBe(true);
+      });
+  });
+
+  it('rejects signup with short password (validation)', async () => {
+    return request(listeningServer(app))
+      .post('/api/auth/signup')
+      .send({ email: `shortpw-${Date.now()}@example.com`, password: 'short' })
+      .expect(400)
+      .expect((res) => {
+        const body = res.body as ErrorBody;
+        expect(body.statusCode).toBe(400);
+        expect(body.path).toBe('/api/auth/signup');
+        expect(Array.isArray(body.message)).toBe(true);
+      });
+  });
+
+  it('rejects protected routes with invalid bearer token', async () => {
+    return request(listeningServer(app))
+      .get('/api/cookies')
+      .set('Authorization', 'Bearer not.a.valid.jwt')
+      .expect(401);
+  });
+});
 
 describe('Cookies (e2e)', () => {
   let app: INestApplication;
